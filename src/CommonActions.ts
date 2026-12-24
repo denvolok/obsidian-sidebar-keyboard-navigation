@@ -2,6 +2,7 @@ import {
 	App,
 	FileView,
 	MarkdownView,
+	Platform,
 	SplitDirection,
 	TFile,
 	View,
@@ -10,6 +11,7 @@ import {
 } from "obsidian";
 import { domUtils } from "./utils/utils";
 import { PluginSettings } from "./plugin-data/PluginData";
+import { ViewType } from "./types";
 
 export abstract class CommonActions {
 	protected abstract get view(): View;
@@ -161,8 +163,9 @@ export abstract class CommonActions {
 		}
 
 		if (options.shouldFocus) {
+			const fileExplorerType: string = ViewType.FileExplorer;
 			const event = new KeyboardEvent("keydown", {
-				key: "Enter",
+				key: Platform.isMacOS && this.view.getViewType() === fileExplorerType ? " " : "Enter",
 				bubbles: true,
 				cancelable: true,
 			});
