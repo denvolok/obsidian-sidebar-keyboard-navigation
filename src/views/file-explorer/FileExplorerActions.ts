@@ -90,7 +90,6 @@ export class FileExplorerActions extends CommonActions {
 		}
 
 		const event = new KeyboardEvent("keydown", {
-			// File Explorer uses Cmd+Backspace for deletion on macOS.
 			key: Platform.isMacOS ? "Backspace" : "Delete",
 			metaKey: Platform.isMacOS,
 			bubbles: true,
