@@ -40,23 +40,18 @@ export default class SidebarKeyboardNav extends PluginData {
 			return;
 		}
 
-		const isSupportedView = this.keysMappers[leaf.view.getViewType()] != null;
+		const viewType = leaf.view.getViewType();
+		const fileExplorerType: string = ViewType.FileExplorer;
 
-		if (isSupportedView) {
-			if (
-				leaf !== previousLeaf &&
-				leaf.view.getViewType() === "file-explorer" &&
-				this.data.settings.focusActiveFileOnExplorerFocus
-			) {
-				const view = leaf.view as FileExplorerView;
-				const activeNode = view.activeDom;
+		if (
+			leaf !== previousLeaf &&
+			viewType === fileExplorerType &&
+			this.data.settings.focusActiveFileOnExplorerFocus
+		) {
+			this.focusActiveFile(leaf.view as FileExplorerView);
+		}
 
-				if (activeNode != null) {
-					view.revealActiveFile();
-					view.tree.setFocusedItem(activeNode);
-				}
-			}
-
+		if (this.keysMappers[viewType] != null) {
 			document.addEventListener("keydown", this.handleKeyPress);
 		} else {
 			// TODO: try to make this call conditional (based on Obsidian API).
@@ -64,6 +59,16 @@ export default class SidebarKeyboardNav extends PluginData {
 			this.hideHelpModal();
 		}
 	};
+
+	private focusActiveFile(view: FileExplorerView): void {
+		const activeNode = view.activeDom;
+		if (activeNode == null) {
+			return;
+		}
+
+		view.revealActiveFile();
+		view.tree.setFocusedItem(activeNode);
+	}
 
 	private handleKeyPress = (event: KeyboardEvent): void => {
 		Promise.resolve()
