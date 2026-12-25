@@ -13,6 +13,8 @@ The goal of this plugin is to fill this gap for users who rely on a keyboard-bas
 - Option to disable certain keys, if they interfere with your workflow (or other plugins)
 - Minimal invasion to the native app behavior (and your note-taking workflow)
 - Changes(improvements) to the native app features
+	- **Focus active file on entry** lets you start keyboard navigation at the active file when entering
+		File Explorer. If no file is active, keep the previous cursor position. Disabled by default.
 	- **Avoid duplicating opened files**: if trying to open an already opened file - focus it, instead of opening a
 		duplicate tab (enabled/disabled in Settings).
 	- **Background opening**: for most file-opening actions, there is an alternative action to allow you to open files "in

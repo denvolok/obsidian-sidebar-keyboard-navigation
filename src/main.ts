@@ -1,5 +1,5 @@
 import { SettingsTab } from "./plugin-data/SettingsTab";
-import { View, WorkspaceLeaf } from "obsidian";
+import { FileExplorerView, View, WorkspaceLeaf } from "obsidian";
 import { PluginData } from "./plugin-data/PluginData";
 import { mapCharacterToKeystroke } from "./utils/utils";
 import { FileExplorerKeysMapper } from "./views/file-explorer/FileExplorerKeysMapper";
@@ -36,9 +36,14 @@ export default class SidebarKeyboardNav extends PluginData {
 			return;
 		}
 
-		const isSupportedView = this.keysMappers[leaf.view.getViewType()] != null;
+		const viewType = leaf.view.getViewType();
+		const fileExplorerType: string = ViewType.FileExplorer;
 
-		if (isSupportedView) {
+		if (viewType === fileExplorerType && this.data.settings.focusActiveFileOnExplorerFocus) {
+			this.focusActiveFile(leaf.view as FileExplorerView);
+		}
+
+		if (this.keysMappers[viewType] != null) {
 			document.addEventListener("keydown", this.handleKeyPress);
 		} else {
 			// TODO: try to make this call conditional (based on Obsidian API).
@@ -46,6 +51,22 @@ export default class SidebarKeyboardNav extends PluginData {
 			this.hideHelpModal();
 		}
 	};
+
+	private focusActiveFile(view: FileExplorerView): void {
+		const activeNode = view.activeDom;
+		if (activeNode == null) {
+			return;
+		}
+
+		for (let folder = activeNode.parent; folder; folder = folder.parent) {
+			if (folder.collapsed) {
+				view.revealActiveFile();
+				break;
+			}
+		}
+
+		view.tree.setFocusedItem(activeNode);
+	}
 
 	private handleKeyPress = (event: KeyboardEvent): void => {
 		Promise.resolve()
