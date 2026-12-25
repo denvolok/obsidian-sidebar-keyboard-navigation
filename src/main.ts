@@ -10,7 +10,6 @@ import { Logger } from "utils/logger";
 
 export default class SidebarKeyboardNav extends PluginData {
 	private keysMappers: Record<string, KeysMapper>;
-	private lastActiveLeaf: WorkspaceLeaf | null = null;
 
 	public async onload(): Promise<void> {
 		await this.loadSettings();
@@ -33,9 +32,6 @@ export default class SidebarKeyboardNav extends PluginData {
 	 * Conditionally attaches/detaches "keydown" handler when a supported View is getting focused.
 	 */
 	private handleLeafChange = (leaf: WorkspaceLeaf | null): void => {
-		const previousLeaf = this.lastActiveLeaf;
-		this.lastActiveLeaf = leaf;
-
 		if (leaf == null) {
 			return;
 		}
@@ -43,11 +39,7 @@ export default class SidebarKeyboardNav extends PluginData {
 		const viewType = leaf.view.getViewType();
 		const fileExplorerType: string = ViewType.FileExplorer;
 
-		if (
-			leaf !== previousLeaf &&
-			viewType === fileExplorerType &&
-			this.data.settings.focusActiveFileOnExplorerFocus
-		) {
+		if (viewType === fileExplorerType && this.data.settings.focusActiveFileOnExplorerFocus) {
 			this.focusActiveFile(leaf.view as FileExplorerView);
 		}
 
@@ -66,7 +58,13 @@ export default class SidebarKeyboardNav extends PluginData {
 			return;
 		}
 
-		view.revealActiveFile();
+		for (let folder = activeNode.parent; folder; folder = folder.parent) {
+			if (folder.collapsed) {
+				view.revealActiveFile();
+				break;
+			}
+		}
+
 		view.tree.setFocusedItem(activeNode);
 	}
 
